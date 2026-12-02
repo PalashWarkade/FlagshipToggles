@@ -69,6 +69,7 @@ class MainVm(app: Application) : AndroidViewModel(app) {
         busy = false
     }
 
+    @JvmName("changeAutoReapply")
     fun setAutoReapply(v: Boolean) { autoReapply = v; prefs.edit().putBoolean("auto", v).apply() }
 
     // ---------- toggles ----------
