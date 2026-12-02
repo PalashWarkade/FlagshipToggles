@@ -71,6 +71,22 @@ object Toggles {
             probe = "getprop persist.sys.oplus.anim_level", onValue = "2"
         ),
         Toggle(
+            "oplus_upgrade_anim", "OPlus upgrade animation level 2",
+            "Sets persist.sys.oplus.upgrade_anim_level=2 (listed in community ColorOS 16 blur/animation modules). May need a SystemUI restart or reboot to show.",
+            Confidence.EXPERIMENTAL,
+            on = listOf("setprop persist.sys.oplus.upgrade_anim_level 2"),
+            off = listOf("setprop persist.sys.oplus.upgrade_anim_level 0"),
+            probe = "getprop persist.sys.oplus.upgrade_anim_level", onValue = "2"
+        ),
+        Toggle(
+            "wallpaper_anim", "Wallpaper animation",
+            "Sets persist.sys.wallpaperanimation.enable=true (wallpaper zoom/parallax effects in community modules).",
+            Confidence.EXPERIMENTAL,
+            on = listOf("setprop persist.sys.wallpaperanimation.enable true"),
+            off = listOf("setprop persist.sys.wallpaperanimation.enable false"),
+            probe = "getprop persist.sys.wallpaperanimation.enable", onValue = "true"
+        ),
+        Toggle(
             "oplus_dyn_blur", "SystemUI dynamic blur",
             "Sets persist.sys.oplus.systemui.dynamic_blur=true (notification shade / recents blur in community modules). Same caveat as above.",
             Confidence.EXPERIMENTAL,

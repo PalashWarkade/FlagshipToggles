@@ -98,7 +98,22 @@ class MainVm(app: Application) : AndroidViewModel(app) {
     fun set(t: Toggle, enable: Boolean) = viewModelScope.launch {
         busy = true
         try {
-            val out = (if (enable) t.on else t.off).map { sh(it) }.filter { it.isNotBlank() }.joinToString("\n")
+            val isProp = t.on.firstOrNull()?.startsWith("setprop ") == true
+            if (enable && isProp) {
+                // remember the original value so "off" can restore it (empty values are rejected by the system)
+                val cur = sh(t.probe)
+                if (cur != t.onValue) prefs.edit().putString("orig_${t.id}", cur).apply()
+            }
+            val cmds = when {
+                enable -> t.on
+                isProp -> {
+                    val key = t.on.first().split(" ")[1]
+                    val o = prefs.getString("orig_${t.id}", "").orEmpty().ifBlank { "0" }
+                    listOf("setprop $key '${o.replace("'", "")}'")
+                }
+                else -> t.off
+            }
+            val out = cmds.map { sh(it) }.filter { it.isNotBlank() }.joinToString("\n")
             val now = sh(t.probe) == t.onValue
             states[t.id] = now
             notes[t.id] = when {
