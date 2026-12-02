@@ -31,7 +31,23 @@ class MainVm(app: Application) : AndroidViewModel(app) {
 
     private suspend fun sh(cmd: String): String = withContext(Dispatchers.IO) {
         val s = mgr.openStream("shell:$cmd")
-        try { s.openInputStream().bufferedReader().readText().trim() } finally { runCatching { s.close() } }
+        try { readAll(s.openInputStream()) } finally { runCatching { s.close() } }
+    }
+
+    // libadb-android throws "Stream closed" at end of output instead of returning -1, so treat that as EOF.
+    private fun readAll(ins: java.io.InputStream): String {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(4096)
+        try {
+            while (true) {
+                val n = ins.read(buf)
+                if (n < 0) break
+                out.write(buf, 0, n)
+            }
+        } catch (e: java.io.IOException) {
+            if (e.message?.contains("closed", ignoreCase = true) != true) throw e
+        }
+        return out.toString("UTF-8").trim()
     }
 
     // ---------- connection ----------
